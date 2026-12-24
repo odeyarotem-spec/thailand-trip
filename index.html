@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>הטיול שלנו לתאילנד</title>
+<meta name="claude:search" content="A live trip tracker for a two-week trip to Thailand, in Hebrew. It shows where the travellers are right now (in the air, on a layover or in a city), with a progress bar, a route map with a moving plane, and a day-by-day timeline of flights and hotels. Cream and Thai-flag red and blue with travel photos, like a travel poster or flight itinerary.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#f7eed6,#14152b);--ink:light-dark(#25264a,#f5ecd4);--soft:light-dark(#5c5b78,#b9b4c9);
+--red:light-dark(#b3203a,#ef5a72);--navy:#2b2d5c;--gold:#e9a23b;--panel:light-dark(#fffaf0,#1f2142);--line:light-dark(#e3d6b6,#34366a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip}
+img{max-width:100%;display:block}
+h1,h2,h3{margin:0;line-height:1.05}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin-inline:auto}
+
+/* hero */
+.hero{position:relative;padding-bottom:0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(20px,4vw,56px);align-items:center}
+.kicker{font-weight:700;font-size:18px;color:var(--navy);margin:0 0 6px}
+:root[data-theme=dark] .kicker{color:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .kicker{color:var(--gold)}}
+h1{font-weight:900;font-size:clamp(64px,13vw,150px);color:var(--red);letter-spacing:-.02em;line-height:.9}
+.dates{font-size:clamp(17px,2vw,21px);font-weight:500;margin:12px 0 22px}
+.photos{display:grid;grid-template-columns:1.25fr 1fr;grid-template-rows:1fr 1fr;gap:12px;height:clamp(300px,44vw,560px)}
+.photos figure{margin:0;position:relative;border-radius:18px;overflow:hidden}
+.photos figure:first-child{grid-row:span 2}
+.photos img{width:100%;height:100%;object-fit:cover}
+.photos figcaption{position:absolute;inset-inline-start:10px;bottom:10px;background:rgb(20 21 43/.72);color:#fff;font-size:14px;font-weight:500;padding:3px 10px;border-radius:99px}
+.flag{position:relative;display:block;width:100%;height:clamp(60px,9vw,130px);margin-top:clamp(20px,4vw,48px)}
+
+/* live status */
+.now{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,2.5vw,28px)}
+.live{display:flex;align-items:center;gap:8px;font-weight:700;color:var(--red);font-size:15px;margin-bottom:10px}
+.live::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+#st-h{font-size:clamp(28px,4vw,42px);font-weight:900}
+#st-s{margin:8px 0 0;font-size:17px;color:var(--soft)}
+.count{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.count div{background:var(--navy);color:#fff;border-radius:14px;padding:10px 14px;text-align:center;min-width:78px}
+.count b{display:block;font-size:34px;line-height:1;font-weight:900}
+.count span{font-size:14px;opacity:.85}
+.bar{position:relative;height:12px;background:var(--line);border-radius:99px;margin:26px 6px 10px}
+.bar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--red);border-radius:99px}
+.bar svg{position:absolute;top:50%;width:30px;height:30px;transform:translate(50%,-50%) rotate(-90deg);fill:var(--navy)}
+:root[data-theme=dark] .bar svg{fill:var(--gold)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .bar svg{fill:var(--gold)}}
+.barl{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.clocks{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.clocks div{flex:1 1 130px;border-top:2px solid var(--line);padding-top:8px}
+.clocks span{font-size:14px;color:var(--soft);display:block}
+.clocks b{font-size:26px;font-weight:700}
+#st-n{margin:14px 0 0;font-weight:500}
+.call{display:flex;gap:12px;align-items:center;margin-top:18px;padding:12px 14px;border-radius:16px;background:var(--c-bg);color:var(--ink)}
+.call i{flex:none;width:16px;height:16px;border-radius:50%;background:var(--c)}
+.call b{display:block;font-size:18px}.call span{font-size:15px;color:var(--soft)}
+.call.g{--c:#2e9e5b;--c-bg:color-mix(in srgb,#2e9e5b 14%,transparent)}
+.call.y{--c:#e9a23b;--c-bg:color-mix(in srgb,#e9a23b 18%,transparent)}
+.call.r{--c:#d23a4f;--c-bg:color-mix(in srgb,#d23a4f 14%,transparent)}
+.route .pt .il{display:block;font-size:14px;color:var(--soft)}
+#st-n:empty{display:none}
+
+/* map */
+.map{background:var(--navy);color:#f5ecd4}
+.map h2,.plan h2{font-size:clamp(32px,4.5vw,48px);font-weight:900}
+.map p.sub,.plan p.sub{margin:8px 0 22px;opacity:.85;max-width:62ch}
+#map{width:100%;height:auto;max-height:92vh;display:block;direction:ltr;font-family:Rubik,Arial,sans-serif}
+.mapgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center}
+.mapcard{background:#f1e6cc;border:5px solid #f5ecd4;border-radius:26px;overflow:hidden}
+.today{background:#f5ecd4;color:#25264a;border-radius:18px;padding:16px 18px;margin:0 0 18px}
+.today h3{font-size:20px;color:#b3203a}.today p{margin:6px 0 0;font-size:17px}
+.legend{list-style:none;margin:0 0 18px;padding:0;display:flex;gap:8px 18px;flex-wrap:wrap;font-size:15px}
+.legend li{display:flex;align-items:center;gap:8px}.legend svg{width:40px;height:8px}
+#replay{font:inherit;font-weight:700;font-size:16px;min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--gold);color:#25264a;cursor:pointer}
+#replay:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.walk .lg{animation:leg .32s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:50% 0}
+.walk .l2{animation-direction:alternate-reverse}
+.walk .kid{animation:bob .32s ease-in-out infinite alternate}.walk .k2{animation-delay:-.16s}
+@keyframes leg{from{transform:rotate(20deg)}to{transform:rotate(-20deg)}}
+@keyframes bob{to{transform:translateY(-3px)}}
+.heart{animation:beat 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 100%}
+.walk .heart{display:none}
+@keyframes beat{50%{transform:translateY(-5px) scale(1.15)}}
+.lanterns{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero>.wrap{position:relative}
+.lt{animation:rise 7s ease-in-out infinite alternate}
+@keyframes rise{to{transform:translateY(-22px)}}
+.sky{display:block;width:100%;height:clamp(80px,11vw,170px);fill:var(--red);margin-top:clamp(20px,4vw,48px);margin-bottom:-1px}
+.sky .ln{stroke:var(--bg);stroke-width:3;fill:none}.sky .ln2{fill:var(--bg)}.sky .hk{stroke:var(--red);stroke-width:5;fill:none;stroke-linecap:round}.sky .tr{stroke:var(--red);stroke-width:9;fill:none;stroke-linecap:round}
+.plan{padding-bottom:0}
+.over{display:flex;gap:3px;margin-top:26px;position:relative;padding-top:30px}
+.over div{height:58px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;padding-inline:10px;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap}
+.over div b{font-size:16px}
+.over .t{background:#f5ecd4;opacity:.4;padding:0}
+.over .c0{background:var(--gold);color:#25264a}.over .c1{background:#e8415b;color:#fff}.over .c2{background:#f5ecd4;color:#25264a}
+.over .mk{position:absolute;top:0;height:auto;padding:0;overflow:visible;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;font-weight:700;color:#fff}
+.over .mk::after{content:"";width:2px;height:66px;background:#fff;margin-top:2px}
+
+/* timeline */
+.plan .list{display:grid;gap:16px;margin-top:8px}
+.row{display:grid;grid-template-columns:150px minmax(0,1fr);gap:18px;align-items:start}
+.when{padding-top:14px;font-weight:700;font-size:17px}
+.when small{display:block;font-weight:400;color:var(--soft);font-size:15px}
+.tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;border-radius:99px;padding:2px 10px;background:var(--line);color:var(--ink)}
+.row.cur .tag{background:var(--red);color:#fff}
+.row.done{opacity:.55}
+.card{background:var(--panel);border:2px solid var(--line);border-radius:20px;overflow:hidden}
+.row.cur .card{border-color:var(--red);box-shadow:0 0 0 4px color-mix(in srgb,var(--red) 18%,transparent)}
+.pass{display:grid;grid-template-columns:minmax(0,1fr) 150px}
+.pass .main{padding:18px 20px}
+.pass .side{border-inline-start:2px dashed var(--line);padding:18px 16px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:15px;color:var(--soft)}
+.pass .side b{color:var(--ink);font-size:20px}
+.route{display:flex;align-items:center;gap:12px}
+.route .pt{flex:none}
+.route .pt b{display:block;font-size:clamp(30px,4vw,40px);font-weight:900;line-height:1;letter-spacing:.02em}
+.route .pt span{font-size:15px;color:var(--soft)}
+.route .pt .tm{display:block;font-size:22px;font-weight:700;color:var(--ink);margin-top:4px}
+.route .ln{flex:1;display:flex;align-items:center;gap:6px;color:var(--soft);font-size:14px;justify-content:center;border-top:2px dotted var(--line);padding-top:6px;margin-top:-30px;flex-wrap:wrap;text-align:center}
+.route .ln svg{width:24px;height:24px;fill:var(--red);transform:rotate(-90deg);flex:none}
+.pass .note{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.stay{display:grid;grid-template-columns:minmax(0,1fr)}
+.stay>img{width:100%;height:clamp(200px,28vw,340px);object-fit:cover}
+.stay .main{padding:clamp(18px,2.5vw,28px)}
+.stay h3{font-size:clamp(30px,4vw,42px);font-weight:900;color:var(--red)}
+.stay .n{font-size:18px;font-weight:500;margin:6px 0 12px}
+.stay dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;font-size:15px}
+.stay dt{color:var(--soft)}.stay dd{margin:0;overflow-wrap:anywhere}
+.days{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
+.days li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px 10px;font-size:16px;line-height:1.5;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--line) 45%,transparent)}
+.days b{color:var(--red)}
+.days li.today{background:var(--red);color:#fff}.days li.today b{color:#fff}
+.days li img{grid-column:1/-1;order:-1;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:6px}
+#td-i img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px}
+.cred{margin:16px auto 0;max-width:760px;text-align:start;font-size:14px}
+.cred summary{cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center}
+.cred a{color:#fff}.cred ul{padding-inline-start:20px;margin:6px 0}
+.wx{margin:12px 0 0;font-size:15px;color:var(--soft)}
+.lay .main{padding:14px 20px;font-size:16px}
+.lay b{color:var(--red)}
+footer{background:var(--red);color:#fff;text-align:center;font-size:15px}
+footer b{font-size:22px;display:block}
+
+/* glass top bar */
+.topbar{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 62%,transparent);-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5);border-bottom:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.tb-in{max-width:1240px;margin-inline:auto;display:flex;align-items:center;gap:4px;padding:6px max(5vw,16px)}
+.tb-in a{color:var(--ink);text-decoration:none;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center;padding:0 12px;border-radius:99px}
+.tb-in a:hover,.tb-in a:focus-visible{background:color-mix(in srgb,var(--ink) 10%,transparent);outline:none}
+.tb-st{margin-inline-start:auto;display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-st i{flex:none;width:11px;height:11px;border-radius:50%;background:var(--c,#999)}
+.tb-st i.g{--c:#2e9e5b}.tb-st i.y{--c:#e9a23b}.tb-st i.r{--c:#d23a4f}
+.tb-prog{position:relative;height:3px;background:color-mix(in srgb,var(--ink) 10%,transparent)}
+.tb-prog i{position:absolute;inset-block:0;inset-inline-start:0;width:0;background:var(--red)}
+.tb-prog svg{position:absolute;top:50%;inset-inline-start:0;width:22px;height:22px;fill:var(--red);transform:translateY(-50%) rotate(-90deg)}
+/* share */
+.topbar{isolation:isolate}
+.tb-share{font:inherit;font-weight:700;font-size:16px;min-height:44px;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:99px;border:0;background:var(--red);color:#fff;cursor:pointer;margin-inline-start:6px}
+.tb-share svg{width:17px;height:17px;fill:currentColor}
+.tb-share:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sh{position:absolute;top:calc(100% + 8px);inset-inline-start:max(5vw,16px);width:min(380px,calc(100vw - 32px));z-index:60;padding:16px;border-radius:18px;background:color-mix(in srgb,var(--panel) 88%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid color-mix(in srgb,var(--ink) 15%,transparent);box-shadow:0 18px 50px rgb(0 0 0/.25)}
+.sh[hidden]{display:none}
+.sh b{font-size:18px}.sh p{margin:6px 0 10px;font-size:15px;color:var(--soft)}
+.sh input{width:100%;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.sh-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.sh-row button,.sh-row a{flex:1 1 140px;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;font:inherit;font-weight:700;font-size:16px;text-decoration:none;cursor:pointer;border:0}
+.sh-row button{background:var(--navy);color:#fff}.sh-row a{background:#25a35a;color:#fff}
+.sh-row :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.sh-ok{min-height:1.4em;margin:8px 0 0!important;font-weight:700;color:#25a35a!important}
+/* photo hero + Thai sky */
+.hero{background:#2b2d5c url(img/hero.jpg) center 40%/cover;color:#fff}
+.hero::before{content:"";position:absolute;inset:0;background:var(--sky,linear-gradient(rgb(20 40 80/.3),rgb(20 30 60/.5)));transition:background 1s}
+.hero .lanterns{opacity:var(--lt,.4)}
+.hero .kicker,.hero .dates{color:#fff;text-shadow:0 1px 12px rgb(0 0 0/.35)}
+.hero h1{color:#fff;text-shadow:0 2px 24px rgb(0 0 0/.3)}
+.skychip{display:inline-flex;align-items:center;gap:8px;margin:-10px 0 18px;padding:6px 14px;border-radius:99px;background:rgb(255 255 255/.18);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgb(255 255 255/.35);font-weight:500;font-size:15px}
+.hero .now{background:color-mix(in srgb,var(--panel) 80%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgb(255 255 255/.5);box-shadow:0 20px 50px rgb(0 0 0/.25);color:var(--ink)}
+.photos figure{border:3px solid rgb(255 255 255/.7);box-shadow:0 14px 34px rgb(0 0 0/.28)}
+/* photo viewer */
+.days img,#td-i img{cursor:zoom-in}
+.lb{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;background:rgb(15 16 35/.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.lb[hidden]{display:none}
+.lb figure{margin:0;max-width:min(1000px,100%);display:flex;flex-direction:column;gap:10px}
+.lb img{max-width:100%;max-height:72vh;border-radius:16px;object-fit:contain;box-shadow:0 20px 60px rgb(0 0 0/.4)}
+.lb figcaption{color:#fff;display:flex;flex-direction:column;gap:2px;font-size:16px}
+.lb figcaption b{font-size:20px}.lb figcaption small{opacity:.7;font-size:13px}
+.lb button{font:inherit;color:#fff;background:rgb(255 255 255/.16);border:1px solid rgb(255 255 255/.35);border-radius:99px;width:48px;height:48px;font-size:26px;cursor:pointer;flex:none}
+.lb button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.lb-a{direction:ltr;unicode-bidi:isolate}
+.lb-x{position:absolute;top:16px;inset-inline-end:16px;font-size:20px!important}
+@media(min-width:601px) and (max-width:860px){.photos{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:1fr;height:clamp(240px,38vw,320px)}.photos figure:first-child{grid-row:auto}}
+@media(max-width:860px){.mapcard{max-width:600px;width:100%;margin-inline:auto}.mapgrid .side{max-width:640px}}
+@media(max-width:480px){.tb-st span{display:none}.tb-in{gap:0;padding-inline:10px}.tb-in a{padding:0 8px}.tb-share{padding:0 12px}.tb-share svg{display:none}}
+@media(max-width:640px){.lb{flex-wrap:wrap;align-content:center}.lb figure{order:-1;width:100%}.tb-in a{padding:0 9px;font-size:15px}.tb-st{font-size:14px}}
+@media(max-width:860px){.hero .wrap,.mapgrid{grid-template-columns:minmax(0,1fr)}.photos{height:clamp(220px,52vw,380px)}}
+@media(max-width:640px){
+ .row{grid-template-columns:minmax(0,1fr);gap:6px}.when{padding-top:0}
+ .pass,.stay{grid-template-columns:minmax(0,1fr)}
+ .pass .side{border-inline-start:0;border-top:2px dashed var(--line);flex-direction:row;flex-wrap:wrap;gap:4px 16px}
+ .stay>img{height:200px}
+ .over div{font-size:13px;padding-inline:6px}.over div b{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="ניווט">
+ <div class="tb-in">
+  <a href="#now">עכשיו</a><a href="#map-sec">מפה</a><a href="#plan">לו״ז</a>
+  <button type="button" class="tb-share" id="sh-btn" aria-expanded="false" aria-controls="sh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>שיתוף</button>
+  <span class="tb-st"><i id="tb-dot"></i><span id="tb-t"></span></span>
+ </div>
+ <div class="sh" id="sh" hidden role="dialog" aria-label="שיתוף האתר">
+  <b>שיתוף האתר</b>
+  <p>שלחו את הקישור למשפחה. אל תעבירו אותו הלאה מחוץ למשפחה.</p>
+  <input id="sh-url" type="text" readonly value="https://claude.ai/artifact/7nw6kUddoZfDxVCHvBEnBa" aria-label="קישור לאתר" dir="ltr">
+  <div class="sh-row">
+   <button type="button" id="sh-copy">העתקת הקישור</button>
+   <a id="sh-wa" href="https://wa.me/?text=%D7%94%D7%98%D7%99%D7%95%D7%9C%20%D7%A9%D7%9C%D7%A0%D7%95%20%D7%9C%D7%AA%D7%90%D7%99%D7%9C%D7%A0%D7%93%3A%20https%3A%2F%2Fclaude.ai%2Fartifact%2F7nw6kUddoZfDxVCHvBEnBa">שליחה בוואטסאפ</a>
+  </div>
+  <p class="sh-ok" id="sh-ok" aria-live="polite"></p>
+ </div>
+ <div class="tb-prog" aria-hidden="true"><i id="tb-fill"></i><svg id="tb-plane" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg></div>
+</nav>
+
+<header class="band hero">
+ <svg class="lanterns" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
+ <div class="wrap">
+  <div>
+   <p class="kicker">טל ואודיה יוצאים לדרך</p>
+   <h1>תאילנד</h1>
+   <p class="dates">27 בדצמבר 2026 – 11 בינואר 2027 · צ׳יאנג מאי, פוקט, בנגקוק</p>
+   <p class="skychip" id="sky-t"></p>
+   <section class="now" id="now" aria-live="polite">
+    <div class="live">איפה אנחנו עכשיו</div>
+    <h2 id="st-h">טוען…</h2>
+    <p id="st-s"></p>
+    <div id="st-x"></div>
+    <div class="call" id="call"><i></i><div><b id="call-h"></b><span id="call-s"></span></div></div>
+    <div class="clocks">
+     <div><span>השעה בישראל</span><b id="c-il">--:--</b></div>
+     <div><span>השעה בתאילנד</span><b id="c-th">--:--</b></div>
+    </div>
+    <p id="st-n"></p>
+   </section>
+  </div>
+  <div class="photos">
+   <figure><img src="img/cm-temple.webp" alt="מקדש זהוב בין עצים בצ׳יאנג מאי"><figcaption>צ׳יאנג מאי</figcaption></figure>
+   <figure><img src="img/phuket-boats.webp" alt="סירות זנב ארוך במים טורקיז ליד פוקט"><figcaption>פוקט</figcaption></figure>
+   <figure><img src="img/bkk-river.webp" alt="מקדשים על גדת הנהר בבנגקוק"><figcaption>בנגקוק</figcaption></figure>
+  </div>
+ </div>
+ <svg class="flag" viewBox="0 0 1600 130" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 40 C400 120 900 -10 1600 70 V130 H0Z" fill="#b3203a"/>
+  <path d="M0 58 C400 138 900 8 1600 88 V130 H0Z" fill="#fff"/>
+  <path d="M0 74 C400 154 900 24 1600 104 V130 H0Z" fill="#2b2d5c"/>
+ </svg>
+</header>
+
+<section class="band map" id="map-sec">
+ <div class="wrap">
+  <div class="mapgrid">
+   <div class="side">
+    <h2>המסלול על המפה</h2>
+    <p class="sub">כשפותחים את הדף, הזוג הולך על המפה מהיום הראשון ועד המקום שבו אנחנו נמצאים היום.</p>
+    <div class="today"><div id="td-i"></div><h3 id="td-h"></h3><p id="td-p"></p></div>
+    <ul class="legend">
+     <li><svg viewBox="0 0 40 8"><path d="M2 4H38" stroke="#ef5a72" stroke-width="3" stroke-dasharray="8 6"/></svg>טיסה</li>
+     <li><svg viewBox="0 0 40 8"><path d="M2 4H38" stroke="#e9a23b" stroke-width="4" stroke-dasharray="0.1 8" stroke-linecap="round"/></svg>טיול יומי</li>
+     <li><svg viewBox="0 0 40 8"><path d="M2 4H38" stroke="#7cc8f0" stroke-width="3" stroke-dasharray="6 6"/></svg>שיט</li>
+    </ul>
+    <button id="replay" type="button">להפעיל שוב את ההליכה</button>
+   </div>
+   <div class="mapcard"><svg id="map" viewBox="0 0 700 1011" role="img" aria-label="מפה מאוירת של תאילנד עם המסלול: צ׳יאנג מאי, Doi Inthanon, פוקט, Cheow Lan, איי פיפי ובנגקוק"></svg></div>
+  </div>
+  <div class="over" id="over"></div>
+ </div>
+</section>
+
+<section class="band plan" id="plan">
+ <div class="wrap">
+  <h2>הלו״ז המלא</h2>
+  <p class="sub">כל השעות לפי השעון המקומי של כל עיר. ישראל מאחורי תאילנד ב־5 שעות.</p>
+  <div class="list" id="list"></div>
+ </div>
+</section>
+<svg class="sky" id="sky" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="תמונה מהתוכנית">
+ <button type="button" class="lb-x" id="lb-x" aria-label="סגירה">✕</button>
+ <button type="button" class="lb-a lb-p" id="lb-p" aria-label="התמונה הקודמת">›</button>
+ <figure><img id="lb-i" alt=""><figcaption><b id="lb-d"></b><span id="lb-c"></span><small id="lb-cr"></small></figcaption></figure>
+ <button type="button" class="lb-a lb-n" id="lb-n" aria-label="התמונה הבאה">‹</button>
+</div>
+<footer class="band">
+ <b>נוחתים בנתב״ג ביום ב׳, 11 בינואר, ב־06:20</b>
+ הדף מתעדכן לבד כל חצי דקה. אפשר להשאיר אותו פתוח.
+ <details class="cred"><summary>קרדיטים לתמונות של הימים</summary><ul id="cred"></ul><p>התמונות מ־Wikimedia Commons, ברישיונות Creative Commons. האיורים והמפה צוירו במיוחד לדף הזה.</p></details>
+</footer>
+
+<script>
+{
+const PL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z"/></svg>';
+const P={
+ TLV:{he:'תל אביב',lon:34.89,lat:32.01},
+ AUH:{he:'אבו דאבי',lon:54.65,lat:24.43},
+ CNX:{he:'צ׳יאנג מאי',lon:98.96,lat:18.77},
+ HKT:{he:'פוקט',lon:98.32,lat:8.11},
+ BKK:{he:'בנגקוק',lon:100.7,lat:13.8}
+};
+const S=[
+ {k:'pre',e:'2026-12-26T22:50:00Z'},
+ {k:'fly',no:'EY 600',air:'Etihad',f:'TLV',t:'AUH',e:'2026-12-27T02:20:00Z',day:'יום א׳',date:'27.12',dt:'00:50',at:'06:20',dur:'3 ש׳ 30 ד׳',fa:'נתב״ג, טרמינל 3',ta:'זאיד, טרמינל A',x:'Airbus A321neo · ממריאים במוצאי שבת בלילה'},
+ {k:'lay',at:'AUH',e:'2026-12-27T04:55:00Z',dur:'2 ש׳ 35 ד׳'},
+ {k:'fly',no:'EY 426',air:'Etihad',f:'AUH',t:'CNX',e:'2026-12-27T10:55:00Z',day:'יום א׳',date:'27.12',dt:'08:55',at:'17:55',dur:'6 ש׳',fa:'זאיד, טרמינל A',ta:'נמל התעופה צ׳יאנג מאי',x:'Airbus A321LR'},
+ {k:'stay',at:'CNX',e:'2026-12-31T23:25:00Z',day:'27.12 עד 1.1',nights:5,img:'img/cm-doi.webp',alt:'פגודות ופרחים על הר דוי אינתנון',info:[['כתובת','112 Chang Klan Rd, Chang Khlan, Mueang, Chiang Mai 50100'],['טלפון המלון','+66 53 253 900'],['חדר','Deluxe עם 2 מיטות זוגיות'],['צ׳ק־אין','א׳ 27.12 מ־15:00'],['צ׳ק־אאוט','ו׳ 1.1 עד 12:00']],
+  wx:'מזג אוויר צפוי: 29°–31° ביום, 17°–20° בלילה, כמעט בלי גשם (תחזית מ־21.12). על Doi Inthanon קר בבוקר.',
+  plan:[
+   ['2026-12-27','א׳ 27.12','נחיתה ב־17:55, צ׳ק־אין, ארוחת ערב ושוק הלילה'],
+   ['2026-12-28','ב׳ 28.12','בבוקר Mae Kampong או אומגות ב־Jungle Flight (עוד לא סגור). אחר הצהריים העיר העתיקה, אם יישאר זמן'],
+   ['2026-12-29','ג׳ 29.12','Doi Inthanon: מסלול Kew Mae Pan, הפגודות של המלך והמלכה והפסגה'],
+   ['2026-12-30','ד׳ 30.12','Monk\'s Trail ו־Wat Pha Lat, משם ל־Doi Suthep, ובערב שכונת Nimman'],
+   ['2026-12-31','ה׳ 31.12','בבוקר חצי יום עם פילים. בערב סילבסטר: הפנסים של CAD או החגיגות בעיר (עוד לא סגור)']
+  ]},
+ {k:'fly',no:'FD 3160',air:'Thai AirAsia',f:'CNX',t:'HKT',e:'2027-01-01T01:30:00Z',day:'יום ו׳',date:'1.1',dt:'06:25',at:'08:30',dur:'2 ש׳ 5 ד׳',fa:'צ׳יאנג מאי, טרמינל 2',ta:'נמל התעופה פוקט',x:'טיסה מוקדמת, יוצאים מהמלון בסביבות 04:30'},
+ {k:'stay',at:'HKT',e:'2027-01-07T07:35:00Z',day:'1.1 עד 7.1',nights:6,img:'img/phuket-kayak.webp',alt:'קיאקים בין צוקי גיר במפרץ פאנג נגה',info:[],
+  plan:[
+   ['2027-01-01','ו׳ 1.1','נחיתה ב־08:30, התמקמות ויום רגוע אחרי הסילבסטר'],
+   ['2027-01-02','ש׳ 2.1','דרום האי עם נהג: Wat Chalong, תצפית Karon, חוף Nai Harn ושקיעה ב־Promthep Cape'],
+   ['2027-01-03','א׳ 3.1','בוקר רגוע, ואחר הצהריים העיר העתיקה של פוקט ושוק יום ראשון Lard Yai'],
+   ['2027-01-04','ב׳ 4.1','יום ארוך באגם Cheow Lan שבחאו סוק: שיט בין צוקי גיר וקיאקים. יוצאים ב־06:00 וחוזרים בסביבות 19:00'],
+   ['2027-01-05','ג׳ 5.1','יום חוף קל: SUP או קיאק, ואחר הצהריים מסאז׳ זוגי'],
+   ['2027-01-06','ד׳ 6.1','שיט לאיי פיפי: Maya Bay, Pileh Lagoon ושנורקלינג. בערב ארוחה חגיגית'],
+   ['2027-01-07','ה׳ 7.1','צ׳ק־אאוט וטיסה לבנגקוק ב־14:35']
+  ]},
+ {k:'fly',no:'FD 3006',air:'Thai AirAsia',f:'HKT',t:'BKK',e:'2027-01-07T09:00:00Z',day:'יום ה׳',date:'7.1',dt:'14:35',at:'16:00',dur:'1 ש׳ 25 ד׳',fa:'נמל התעופה פוקט',ta:'דון מואנג (DMK), טרמינל 2',code:'DMK'},
+ {k:'stay',at:'BKK',e:'2027-01-10T16:55:00Z',day:'7.1 עד 10.1',nights:3,img:'img/bkk-night.webp',alt:'טוק־טוק ושלטים מוארים בצ׳יינה טאון של בנגקוק',info:[['מלון','Eastin Grand Hotel Phayathai'],['כתובת','18 Phayathai Rd, Ratchathewi, Bangkok 10400'],['צ׳ק־אאוט','א׳ 10.1, והטיסה הביתה רק בלילה']],
+  plan:[
+   ['2027-01-07','ה׳ 7.1','נחיתה ב־16:00, ובערב ICONSIAM, נהר Chao Phraya וארוחת ערב'],
+   ['2027-01-08','ו׳ 8.1','הארמון הגדול, Wat Pho ו־Wat Arun. בערב מסעדה או בר עם נוף'],
+   ['2027-01-09','ש׳ 9.1','בתי קפה וקניות באזור Siam. בערב צ׳יינה טאון, מסאז׳ וארוחת פרידה'],
+   ['2027-01-10','א׳ 10.1','ארוחת בוקר וצ׳ק־אאוט, עוד יום בעיר, ובערב לסוברנבומי לטיסה של 23:55']
+  ]},
+ {k:'fly',no:'LY 82',air:'אל על',f:'BKK',t:'TLV',e:'2027-01-11T04:20:00Z',day:'יום א׳',date:'10.1',dt:'23:55',at:'06:20',dur:'11 ש׳ 25 ד׳',fa:'סוברנבומי (BKK)',ta:'נתב״ג, טרמינל 3',x:'נוחתים ביום ב׳, 11.1 · שימו לב: טסים מסוברנבומי, לא מדון מואנג',arr:'11.1'},
+ {k:'home'}
+];
+const PH={
+ '2026-12-28':['הוויהארן ב־Wat Chedi Luang','Photo Dharma','CC BY 2.0','https://commons.wikimedia.org/wiki/File:002_Viharn_Gables_(9203011247).jpg'],
+ '2026-12-29':['מסלול Kew Mae Pan','Douglas Perkins','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Kew_Mae_Pan_Nature_Trail_Steps.jpg'],
+ '2026-12-30':['Wat Pha Lat','Visions of Domino','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Chiang_Mai_-_Wat_Palad_(24471585316).jpg'],
+ '2026-12-31':['פילים עם מטפל','AngelB00709620','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Mahout_and_elephants.jpg'],
+ '2027-01-02':['Promthep Cape','edwin.11','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Laem_Phromthep_in_Phuket_(5733612918).jpg'],
+ '2027-01-03':['Thalang Road בפוקט העתיקה','CEphoto, Uwe Aranas','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Phuket_Town_Thailand-Houses-in-Thalang-Road-03.jpg'],
+ '2027-01-04':['אגם Cheow Lan','BerryJ','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:1022_KhaoSokNationalPark_1.jpg'],
+ '2027-01-05':['חוף Nai Harn','Ahoerstemeier','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:Phuket_Nai_Harn_Beach.jpg'],
+ '2027-01-06':['הלגונה של פיפי לה','Maksym Kozlenko','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Boat_at_Ko_Phi_Phi_Le.jpg'],
+ '2027-01-07':['ICONSIAM בלילה','BunBn','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:ICONSIAM_Feb_2019_at_night.jpg'],
+ '2027-01-08':['Wat Pho','กสิณธร ราชโอรส','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:(2020)_%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B9%80%E0%B8%8A%E0%B8%95%E0%B8%B8%E0%B8%9E%E0%B8%99%E0%B8%A7%E0%B8%B4%E0%B8%A1%E0%B8%A5%E0%B8%A1%E0%B8%B1%E0%B8%87%E0%B8%84%E0%B8%A5%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B8%A3%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A7%E0%B8%B4%E0%B8%AB%E0%B8%B2%E0%B8%A3_%E0%B9%80%E0%B8%82%E0%B8%95%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%99%E0%B8%84%E0%B8%A3_%E0%B8%81%E0%B8%A3%E0%B8%B8%E0%B8%87%E0%B9%80%E0%B8%97%E0%B8%9E%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%99%E0%B8%84%E0%B8%A3_(4).jpg'],
+ '2027-01-09':['צ׳יינה טאון בבנגקוק','Biswajit Majumdar','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:China_town,Bangkok_-_panoramio.jpg']
+};
+const pimg=(d,s)=>PH[d]&&!(s?.at==='HKT'&&d==='2027-01-07')?`<img src="img/days/${d}.jpg" alt="${PH[d][0]}" loading="lazy">`:'';
+S.forEach((s,i)=>{s.s=i?S[i-1].e:null;s.S=s.s?Date.parse(s.s):-Infinity;s.E=s.e?Date.parse(s.e):Infinity});
+const START=S[1].S,END=S[9].E;
+const $=id=>document.getElementById(id);
+const now=()=>window.TEST_NOW??Date.now();
+const hm=ms=>{const m=Math.max(0,Math.round(ms/6e4)),h=Math.floor(m/60),r=m%60;return h?(r?`${h} ש׳ ו־${r} ד׳`:`${h} שעות`):`${r} דקות`};
+const clk=tz=>new Intl.DateTimeFormat('he-IL',{timeZone:tz,hour:'2-digit',minute:'2-digit',hour12:false}).format(now());
+const thDay=t=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bangkok'}).format(t);
+const cur=()=>{const t=now();return S.findIndex(s=>t>=s.S&&t<s.E)};
+const nextFly=i=>S.slice(i+1).find(s=>s.k==='fly');
+const he=c=>P[c].he;
+
+const ilT=ms=>new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(ms);
+const ilDay=ms=>new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',weekday:'short',day:'numeric',month:'numeric'}).format(ms);
+const BUSY={'2026-12-29':[6,19,'יום ארוך על Doi Inthanon'],'2027-01-04':[6,19,'יום ארוך באגם Cheow Lan'],'2027-01-06':[7,18,'יום שיט לאיי פיפי'],'2026-12-31':[8,13,'בבוקר עם הפילים']};
+function callNow(t,i,s){
+ const th=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false}).format(t)%24,b=BUSY[thDay(t)];
+ if(s.k==='pre'||s.k==='home')return['g','אפשר להתקשר','אנחנו בבית'];
+ if(s.k==='fly')return['r','עדיף לא עכשיו',`אנחנו בטיסה. נוחתים ב־${ilT(s.E)} שעון ישראל`];
+ if(s.k==='lay')return['y','אולי בוואטסאפ','אנחנו בקונקשן באבו דאבי, בין טיסות'];
+ if(th>=23||th<7)return['r','עדיף לא עכשיו',`לילה אצלנו (${clk('Asia/Bangkok')}), כנראה ישנים`];
+ if(s.E-t<4*36e5)return['y','עדיף הודעה',`בדרך לשדה התעופה, טיסה ב־${ilT(s.E)} שעון ישראל`];
+ if(b&&th>=b[0]&&th<b[1])return['y','עדיף הודעה',`${b[2]}, נחזור אליכם בערב`];
+ return['g','זמן טוב להתקשר',`אצלנו עכשיו ${clk('Asia/Bangkok')}`];
+}
+const SKY=[[5,8,'זריחה בתאילנד','linear-gradient(rgb(255 150 170/.5),rgb(43 45 92/.35))',.55],[8,16,'יום בתאילנד','linear-gradient(rgb(20 50 90/.18),rgb(20 30 60/.5))',.3],[16,19,'שקיעה בתאילנד','linear-gradient(rgb(255 130 60/.5),rgb(70 30 80/.55))',.75],[19,29,'לילה בתאילנד','linear-gradient(rgb(8 12 40/.78),rgb(20 21 43/.7))',1]];
+function sky(t){
+ let h=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false}).format(t)%24;if(h<5)h+=24;
+ const [,,lbl,g,lt]=SKY.find(([a,b])=>h>=a&&h<b),hero=document.querySelector('.hero');
+ hero.style.setProperty('--sky',g);hero.style.setProperty('--lt',lt);
+ $('sky-t').textContent=`${lbl} · ${clk('Asia/Bangkok')}`;
+}
+function status(){
+ const t=now(),i=cur(),s=S[i];let h,sub='',x='',n='';
+ const bar=(p,a,b,plane)=>`<div class="bar"><i style="width:${(p*100).toFixed(1)}%"></i>${plane?PL.replace('<svg',`<svg style="inset-inline-start:${(p*100).toFixed(1)}%"`):''}</div><div class="barl"><span>${a}</span><span>${b}</span></div>`;
+ if(s.k==='pre'){
+  const d=s.E-t,D=Math.floor(d/864e5),H=Math.floor(d%864e5/36e5),M=Math.floor(d%36e5/6e4);
+  h=d<6*36e5?'יוצאים לנתב״ג':'עוד מעט ממריאים';
+  sub='הטיסה הראשונה, EY 600 לאבו דאבי, ממריאה ביום א׳ 27.12 ב־00:50 (בלילה שבין שבת לראשון).';
+  x=`<div class="count"><div><b>${D}</b><span>ימים</span></div><div><b>${H}</b><span>שעות</span></div><div><b>${M}</b><span>דקות</span></div></div>`;
+ }else if(s.k==='fly'){
+  const p=(t-s.S)/(s.E-s.S);
+  h=s.t==='TLV'?'בטיסה הביתה':`בטיסה מ${he(s.f)} ל${he(s.t)}`;
+  sub=`${s.no} · נחיתה בעוד ${hm(s.E-t)}, ב־${s.at} שעון מקומי (${ilT(s.E)} בישראל)`;
+  x=bar(p,`${he(s.f)} ${s.dt}`,`${he(s.t)} ${s.at}`,1);
+ }else if(s.k==='lay'){
+  h='בקונקשן באבו דאבי';
+  sub=`ממתינים לטיסה EY 426 לצ׳יאנג מאי, שממריאה בעוד ${hm(s.E-t)} (08:55 שעון מקומי, 06:55 בישראל).`;
+  x=bar((t-s.S)/(s.E-s.S),'נחתנו 06:20','המראה 08:55');
+ }else if(s.k==='stay'){
+  const f=nextFly(i),left=s.E-t;
+  const days=Math.round((Date.parse(thDay(t))-Date.parse(thDay(s.S)))/864e5)+1,tot=s.nights+1;
+  if(left<4*36e5){h='בדרך לשדה התעופה';sub=`הטיסה ${f.no} ל${he(f.t)} ממריאה בעוד ${hm(left)}, ב־${f.dt} (${ilT(f.S)} בישראל).`}
+  else{h=`ב${he(s.at)}`;sub=`יום ${Math.min(days,tot)} מתוך ${tot} ב${he(s.at)} · ${s.nights} לילות`;const pl=s.plan?.find(p=>p[0]===thDay(t));if(pl)sub+=` · היום: ${pl[2]}`;n=`הטיסה הבאה: ${f.no} ל${f.t==='TLV'?'ישראל':he(f.t)}, ${f.day} ${f.date} ב־${f.dt} (${ilT(f.S)} בישראל)`}
+  x=bar((t-s.S)/(s.E-s.S),`הגענו ${s.day.split(' עד ')[0]}`,`ממשיכים ${s.day.split(' עד ')[1]}`);
+ }else{
+  h='חזרנו הביתה';sub='נחתנו בנתב״ג ביום ב׳, 11 בינואר 2027. תודה שעקבתם אחרינו!';
+ }
+ if(s.k!=='pre'&&s.k!=='home'){const d=Math.max(1,Math.min(16,Math.round((Date.parse(thDay(t))-Date.parse('2026-12-27'))/864e5)+1));n=(n?n+' · ':'')+`יום ${d} מתוך 16 בטיול`}
+ $('st-h').textContent=h;$('st-s').textContent=sub;$('st-x').innerHTML=x;$('st-n').textContent=n;
+ const [cc,ct,cs]=callNow(t,i,s);$('call').className='call '+cc;$('call-h').textContent=ct;$('call-s').textContent=cs;
+ $('tb-dot').className=cc;$('tb-t').textContent=`${s.k==='pre'?'לפני הטיסה':s.k==='home'?'בבית':s.k==='fly'?'בטיסה':s.k==='lay'?'בקונקשן':he(s.at)} · ${ct}`;
+ sky(t);
+ $('c-il').textContent=clk('Asia/Jerusalem');$('c-th').textContent=clk('Asia/Bangkok');
+}
+
+function list(){
+ const i=cur(),td=thDay(now());
+ $('list').innerHTML=S.map((s,j)=>{
+  if(s.k==='pre'||s.k==='home')return '';
+  const st=j<i?'done':j===i?'cur':'';
+  const tag=st==='cur'?'<span class="tag">עכשיו</span>':st==='done'?'<span class="tag">הושלם</span>':'';
+  if(s.k==='fly')return `<div class="row ${st}"><div class="when">${s.day} ${s.date}<small>טיסה · ${s.air}</small>${tag}</div>
+   <article class="card pass"><div class="main"><div class="route">
+    <div class="pt"><b>${s.f}</b><span>${he(s.f)}</span><span class="tm">${s.dt}</span>${s.f!=='TLV'?`<span class="il">${ilT(s.S)} בישראל</span>`:''}</div>
+    <div class="ln">${PL}<span>${s.dur}</span></div>
+    <div class="pt"><b>${s.code||s.t}</b><span>${he(s.t)}</span><span class="tm">${s.at}${s.arr?` <small>(${s.arr})</small>`:''}</span>${s.t!=='TLV'?`<span class="il">${ilDay(s.E)} ${ilT(s.E)} בישראל</span>`:''}</div>
+   </div>${s.x?`<p class="note">${s.x}</p>`:''}</div>
+   <div class="side"><span>טיסה</span><b>${s.no}</b><span>${s.fa}</span><span>← ${s.ta}</span></div></article></div>`;
+  if(s.k==='lay')return `<div class="row ${st}"><div class="when">${'יום א׳ 27.12'}<small>עצירת ביניים</small>${tag}</div>
+   <article class="card lay"><div class="main">קונקשן באבו דאבי: <b>${s.dur}</b> בין הטיסות, באותו טרמינל A.</div></article></div>`;
+  return `<div class="row ${st}"><div class="when">${s.day}<small>${s.nights} לילות</small>${tag}</div>
+   <article class="card stay"><img src="${s.img}" alt="${s.alt}" loading="lazy"><div class="main"><h3>${he(s.at)}</h3><p class="n">${s.nights} לילות · ${s.day}</p>
+   ${s.info.length?'<dl>':''}${s.info.map(([a,b])=>`<dt>${a}</dt><dd${/[\u0590-\u05FF]/.test(b)?'':' dir="ltr" style="text-align:right"'}>${b}</dd>`).join('')}${s.info.length?'</dl>':''}${s.plan?`<ol class="days">${s.plan.map(([d,a,b])=>`<li class="${d===td?'today':''}${pimg(d,s)?' ph':''}"><b>${a}</b><span>${b}</span>${pimg(d,s)}</li>`).join('')}</ol>`:''}${s.wx?`<p class="wx">${s.wx}</p>`:''}</div></article></div>`;
+ }).join('');
+}
+
+function over(){
+ const t=now(),stays=S.filter(s=>s.k==='stay');
+ let html='',prev=START;
+ stays.forEach((s,k)=>{
+  html+=`<div class="t" style="flex:${(s.S-prev)/36e5} 0 6px"></div><div class="c${k}" style="flex:${(s.E-s.S)/36e5} 1 0"><b>${he(s.at)}</b>${s.nights} לילות</div>`;
+  prev=s.E;
+ });
+ html+=`<div class="t" style="flex:${(END-prev)/36e5} 0 6px"></div>`;
+ if(t>=START&&t<END){const p=(t-START)/(END-START)*100;html+=`<div class="mk" style="right:${p}%">עכשיו</div>`}
+ $('over').innerHTML=html;
+}
+
+/* ---------- illustrated map with walking couple ---------- */
+const svg=$('map'),NS='http://www.w3.org/2000/svg';
+const X=lon=>(lon-95.4)*64.8,Y=lat=>(20.9-lat)*64.8;
+const sm=(pts,closed)=>{
+ const p=pts.map(([a,b])=>[X(a),Y(b)]),n=p.length,g=i=>closed?p[(i+n)%n]:p[Math.max(0,Math.min(n-1,i))];
+ let d=`M${p[0][0].toFixed(1)} ${p[0][1].toFixed(1)}`;
+ for(let i=0;i<(closed?n:n-1);i++){const a=g(i-1),b=g(i),c=g(i+1),e=g(i+2);
+  d+=`C${(b[0]+(c[0]-a[0])/6).toFixed(1)} ${(b[1]+(c[1]-a[1])/6).toFixed(1)} ${(c[0]-(e[0]-b[0])/6).toFixed(1)} ${(c[1]-(e[1]-b[1])/6).toFixed(1)} ${c[0].toFixed(1)} ${c[1].toFixed(1)}`}
+ return d+(closed?'Z':'');
+};
+const THAI=[[99.88,20.43],[100.08,20.27],[100.41,20.26],[100.55,19.9],[100.5,19.5],[101,19.6],[101.25,19],[101.1,18.4],[101.05,17.9],[101.67,17.9],[102.1,18.15],[102.74,17.88],[103.3,18.4],[103.65,18.36],[104.1,17.9],[104.78,17.4],[104.73,16.6],[105.2,16.05],[105.55,15.6],[105.63,14.9],[105,14.3],[104,14.38],[103,14.3],[102.5,13.7],[102.35,13],[102.5,12.5],[102.75,12],[102.91,11.65],[102.6,12.15],[102.3,12.2],[102,12.45],[101.6,12.65],[101.27,12.67],[100.9,12.65],[100.87,12.93],[100.98,13.4],[100.6,13.55],[100.27,13.5],[100,13.4],[100.05,13.1],[99.96,12.6],[99.8,11.8],[99.55,11.2],[99.25,10.5],[99.2,9.95],[99.35,9.2],[99.86,9.2],[100,8.43],[100.3,7.8],[100.6,7.2],[101.25,6.87],[101.82,6.43],[102.05,6.25],[101.9,5.85],[101.28,5.77],[100.9,6.2],[100.42,6.6],[100.1,6.5],[99.8,6.9],[99.4,7.4],[98.9,8.05],[98.6,8.35],[98.3,8.5],[98.28,8.85],[98.4,9.25],[98.62,9.96],[98.75,10.4],[99,10.9],[99.4,11.4],[99.65,11.8],[99.3,12.2],[99.2,12.7],[99.15,13.2],[98.9,13.8],[98.55,14.2],[98.2,15.1],[98.55,15.7],[98.6,16.1],[98.57,16.72],[98.2,17.3],[97.8,17.7],[97.7,18.3],[97.35,18.6],[97.6,19.5],[98,19.7],[98.4,19.8],[98.9,19.8],[99.3,20.1],[99.6,20.15]];
+const ANDA=[[95.4,16.6],[97.6,16.45],[97.85,15.25],[98.2,14.1],[98.6,12.4],[98.5,10],[98.9,9],[99.5,7.5],[100.2,6.45],[100.35,5.3],[95.4,5.3]];
+const GULF=[[100,13.55],[100.6,13.6],[101,13.45],[100.9,12.6],[102.3,12.1],[102.9,11.6],[103.5,10.6],[104.2,10.55],[104.5,10.3],[104.85,8.6],[106.2,8.4],[106.2,5.3],[103.1,5.3],[102.25,6.15],[100.5,7.4],[100,8.5],[99.4,9.6],[99.3,10.6],[99.9,12.5]];
+const poly=pts=>'M'+pts.map(([a,b])=>X(a).toFixed(1)+' '+Y(b).toFixed(1)).join('L')+'Z';
+const WP=[
+ {lon:96,lat:19.4,n:'מישראל',a:'start',dy:30},
+ {lon:98.99,lat:18.79,n:'צ׳יאנג מאי',a:'start'},
+ {lon:98.49,lat:18.59,n:'Doi Inthanon',a:'end',small:1},
+ {lon:98.99,lat:18.79},
+ {lon:98.36,lat:7.92,n:'פוקט',a:'end'},
+ {lon:98.8,lat:8.96,n:'Cheow Lan',a:'start',small:1},
+ {lon:98.36,lat:7.92},
+ {lon:98.77,lat:7.74,n:'איי פיפי',a:'start',small:1,dy:22},
+ {lon:98.36,lat:7.92},
+ {lon:100.52,lat:13.75,n:'בנגקוק',a:'start'},
+ {lon:96,lat:14.9,n:'הביתה',a:'start',dy:30}
+];
+const SEG=[['fly',-.22],['go',.55],['go',.55],['fly',.22],['go',.45],['go',.45],['boat',.6],['boat',.6],['fly',-.25],['fly',.22]];
+const STY={fly:'stroke="#e8415b" stroke-width="4" stroke-dasharray="12 9"',go:'stroke="#8a5a2b" stroke-width="4.5" stroke-dasharray="0.1 10"',boat:'stroke="#2b6cb0" stroke-width="3.5" stroke-dasharray="7 7"'};
+const tri=(x,y,w,h,c)=>`<path d="M${x-w} ${y}Q${x-w*.35} ${y-h*.4} ${x} ${y-h}Q${x+w*.35} ${y-h*.4} ${x+w} ${y}Z" fill="${c}"/>`;
+const at=(lon,lat,s)=>`transform="translate(${X(lon).toFixed(1)} ${Y(lat).toFixed(1)}) scale(${s||1})"`;
+const lab=(lon,lat,t,o)=>`<text x="${X(lon).toFixed(1)}" y="${Y(lat).toFixed(1)}" ${o||''} paint-order="stroke" stroke="#fffaf0" stroke-width="6" stroke-linejoin="round">${t}</text>`;
+const PLANE='M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z';
+const ART=
+ /* sun + compass */
+ `<g ${at(105.2,20.1)}><circle r="34" fill="#ffd36e"/><circle r="24" fill="#ffc24a"/></g>`+
+ `<g ${at(105,6.6)}><circle r="26" fill="#fffaf0" opacity=".85"/><path d="M0 -22L6 0L0 22L-6 0Z" fill="#b3203a"/><path d="M0 22L6 0L-6 0Z" fill="#2b2d5c"/><text y="-28" text-anchor="middle" font-size="16" font-weight="700" fill="#2b2d5c">N</text></g>`+
+ /* mountains of the north */
+ `<g opacity=".95">${[[98.2,19.55,30,48],[98.55,19.6,36,62],[98.95,19.45,28,44],[99.45,19.65,34,56],[97.95,19.1,24,38],[99.75,19.25,26,40],[98.35,18.25,26,40]].map(([a,b,w,h])=>tri(X(a),Y(b),w,h,'#7fb069')+tri(X(a)+w*.25,Y(b),w*.55,h*.85,'#6a9c57')).join('')}</g>`+
+ /* golden chedi near Chiang Mai */
+ `<g ${at(99.55,18.95,.9)}><rect x="-14" y="-6" width="28" height="6" fill="#c98a1e"/><path d="M-11 -6C-11 -22 -5 -27 0 -28C5 -27 11 -22 11 -6Z" fill="#f2b533"/><path d="M-3 -27L0 -52L3 -27Z" fill="#f2b533"/></g>`+
+ /* sky lanterns (New Year) */
+ [[99.75,18.4,.9],[100.15,18.75,.7],[100.4,18.25,.8],[100.05,17.95,.6]].map(([a,b,s])=>`<g ${at(a,b,s)}><path d="M-9 -12Q-11 5 -6 12H6Q11 5 9 -12Q0 -17 -9 -12Z" fill="#f59a3e"/><path d="M-5 -10Q-6 4 -3 10H3Q6 4 5 -10Q0 -13 -5 -10Z" fill="#ffd27a"/><ellipse cy="13" rx="4" ry="2" fill="#fff3c4"/></g>`).join('')+
+ /* elephant */
+ `<g ${at(100.1,17.1,1)}><ellipse cx="0" cy="-16" rx="22" ry="15" fill="#8d8fa6"/><rect x="-16" y="-8" width="7" height="14" rx="3" fill="#7d7f96"/><rect x="8" y="-8" width="7" height="14" rx="3" fill="#7d7f96"/><circle cx="20" cy="-22" r="12" fill="#8d8fa6"/><path d="M28 -18Q34 -6 28 2" stroke="#8d8fa6" stroke-width="6" fill="none" stroke-linecap="round"/><ellipse cx="14" cy="-22" rx="7" ry="9" fill="#a5a7bb"/><circle cx="24" cy="-25" r="1.8" fill="#25264a"/><rect x="-14" y="-32" width="18" height="10" rx="3" fill="#b3203a"/></g>`+
+ /* Cheow Lan lake with karsts */
+ `<path d="${sm([[98.62,9.05],[98.75,9.12],[98.95,9.02],[98.9,8.9],[98.72,8.88]],1)}" fill="#7cc8cf"/>`+
+ /* karst islands in Phang Nga bay + Phi Phi */
+ [[98.6,8.2,14,34],[98.7,8.1,10,26],[98.52,8.08,9,22],[99,7.85,11,26],[98.95,7.62,9,20]].map(([a,b,w,h])=>`<ellipse cx="${X(a)}" cy="${Y(b)}" rx="${w+4}" ry="4" fill="#6fbfc6"/>`+tri(X(a),Y(b),w,h,'#4f8a4b')).join('')+
+ /* palm island */
+ `<g ${at(97.3,8.6,1)}><ellipse cx="0" cy="0" rx="30" ry="9" fill="#f3d9a0"/><path d="M-2 0Q4 -22 -2 -44" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/>${[-160,-125,-60,-20,-95].map(a=>{const r=a*Math.PI/180,x=-2,y=-44,ex=x+Math.cos(r)*30,ey=y+Math.sin(r)*30+12;return `<path d="M${x} ${y}Q${(x+Math.cos(r)*18).toFixed(1)} ${(y+Math.sin(r)*18-10).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}Q${(x+Math.cos(r)*14).toFixed(1)} ${(y+Math.sin(r)*14+2).toFixed(1)} ${x} ${y}Z" fill="#4f9a4f"/>`}).join('')}</g>`+
+ /* long-tail boat */
+ `<g ${at(97.6,7.1,1)}><path d="M-30 -6Q0 8 30 -6L36 -16L30 -8Q0 2 -30 -8Z" fill="#a0612f"/><rect x="-12" y="-22" width="22" height="3" fill="#2b6cb0"/><path d="M-10 -19V-9M8 -19V-9" stroke="#a0612f" stroke-width="2"/><path d="M36 -16l4 -4" stroke="#e8415b" stroke-width="3"/></g>`+
+ /* Wat Arun prang near Bangkok */
+ `<g ${at(99.95,14.45,1)}><path d="M-14 0L-14 -16Q-12 -40 0 -44Q12 -40 14 -16L14 0Z" fill="#e9e1cf"/><path d="M-14 -16H14M-12 -26H12M-8 -35H8" stroke="#c9a46a" stroke-width="2"/><path d="M-2 -43L0 -60L2 -43Z" fill="#c9a46a"/><rect x="-20" y="-2" width="40" height="4" fill="#c9a46a"/></g>`+
+ /* fish + waves */
+ `<g ${at(101.8,8,1)}><path d="M-12 0Q0 -10 12 0Q0 10 -12 0ZM12 0L20 -7V7Z" fill="#f59a3e"/><circle cx="-5" cy="-1" r="1.6" fill="#25264a"/></g>`+
+ [[96.3,12.6],[97.1,10.2],[96.2,7.2],[97.8,5.9],[102.4,9.3],[103.6,8],[101.2,11.4],[104.3,6]].map(([a,b])=>`<path d="M${X(a)} ${Y(b)}q8 -7 16 0t16 0" stroke="#fff" stroke-width="3" fill="none" opacity=".7" stroke-linecap="round"/>`).join('');
+const NAMES=
+ lab(96.7,11.7,'ים אנדמן','text-anchor="middle" font-size="24" font-style="italic" fill="#2b6cb0"')+
+ lab(101.9,10.3,'מפרץ תאילנד','text-anchor="middle" font-size="24" font-style="italic" fill="#2b6cb0"')+
+ [['מיאנמר',96.8,17.3],['לאוס',102.8,19.6],['קמבודיה',104.2,12.9],['מלזיה',101.4,5.55]].map(([t,a,b])=>lab(a,b,t,'text-anchor="middle" font-size="19" fill="#9a8f73"')).join('')+
+ lab(102.1,15.7,'תאילנד','text-anchor="middle" font-size="40" font-weight="900" fill="#6a9c57" opacity=".55"');
+const COUPLE=`<g class="cp"><ellipse cy="2" rx="30" ry="6" fill="#000" opacity=".18"/>
+<g class="kid"><rect class="lg l1" x="-19" y="-20" width="5.5" height="20" rx="2.5" fill="#2b2d5c"/><rect class="lg l2" x="-12" y="-20" width="5.5" height="20" rx="2.5" fill="#2b2d5c"/>
+<rect x="-28" y="-42" width="8" height="17" rx="3" fill="#e9a23b"/><rect x="-23" y="-44" width="20" height="26" rx="8" fill="#3d7fd1"/>
+<circle cx="-13" cy="-55" r="12.5" fill="#f3c9a2"/><path d="M-25.5 -56a12.5 12.5 0 0 1 25 0q-6 -6 -12.5 -5q-7 1 -12.5 5z" fill="#3b2a1e"/>
+<circle cx="-17.5" cy="-53" r="1.8" fill="#25264a"/><circle cx="-8.5" cy="-53" r="1.8" fill="#25264a"/><circle cx="-20" cy="-49" r="2.3" fill="#f28b8b" opacity=".7"/><circle cx="-6" cy="-49" r="2.3" fill="#f28b8b" opacity=".7"/><path d="M-15.5 -48q2.5 2.5 5 0" stroke="#25264a" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+<g class="kid k2"><rect class="lg l2" x="7.5" y="-20" width="5" height="20" rx="2.5" fill="#f3c9a2"/><rect class="lg l1" x="14" y="-20" width="5" height="20" rx="2.5" fill="#f3c9a2"/>
+<path d="M0 -58q0 -18 13 -18q13 0 13 18v16q-13 6 -26 0z" fill="#6b3f22"/><path d="M5 -43h16l6 24h-28z" fill="#e8415b"/>
+<circle cx="13" cy="-55" r="12.5" fill="#f3c9a2"/><path d="M0.5 -57a12.5 12.5 0 0 1 25 0q-12 -7 -25 0z" fill="#6b3f22"/>
+<ellipse cx="13" cy="-65" rx="20" ry="4.5" fill="#f5d27a"/><path d="M4 -65q0 -12 9 -12q9 0 9 12z" fill="#f5d27a"/><rect x="4.4" y="-68" width="17.2" height="3" fill="#e8415b"/>
+<circle cx="8.5" cy="-53" r="1.8" fill="#25264a"/><circle cx="17.5" cy="-53" r="1.8" fill="#25264a"/><circle cx="6" cy="-49" r="2.3" fill="#f28b8b" opacity=".7"/><circle cx="20" cy="-49" r="2.3" fill="#f28b8b" opacity=".7"/><path d="M10.5 -48q2.5 2.5 5 0" stroke="#25264a" stroke-width="1.5" fill="none" stroke-linecap="round"/></g>
+<path d="M-4 -31q4 5 9 0" stroke="#f3c9a2" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+<path class="heart" d="M0 -84c-3 -5 -10 -3 -8 3c1 3 8 7 8 7s7 -4 8 -7c2 -6 -5 -8 -8 -3z" fill="#e8415b"/></g>`;
+const JET=`<g class="jet"><circle r="24" fill="#2b2d5c" stroke="#fff" stroke-width="3"/><path d="${PLANE}" fill="#fff" transform="translate(-16.8 -16.8) scale(1.4)"/></g>`;
+const segs=SEG.map(([k,b],i)=>{const a=WP[i],c=WP[i+1],x1=X(a.lon),y1=Y(a.lat),x2=X(c.lon),y2=Y(c.lat),dx=x2-x1,dy=y2-y1;return{k,d:`M${x1.toFixed(1)} ${y1.toFixed(1)}Q${((x1+x2)/2-dy*b).toFixed(1)} ${((y1+y2)/2+dx*b).toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`}});
+svg.innerHTML=`<rect width="700" height="1011" fill="#f1e6cc"/><path d="${poly(ANDA)}" fill="#9fd8dc"/><path d="${poly(GULF)}" fill="#9fd8dc"/>
+<path d="${sm(THAI,1)}" fill="#cfe5a8" stroke="#8cb86a" stroke-width="3"/>
+<path d="${sm([[98.3,8.15],[98.45,8.08],[98.43,7.85],[98.38,7.76],[98.3,7.78],[98.27,7.95]],1)}" fill="#cfe5a8" stroke="#8cb86a" stroke-width="2.5"/>
+<path d="${sm([[99.95,9.58],[100.08,9.58],[100.1,9.45],[99.97,9.42]],1)}" fill="#cfe5a8" stroke="#8cb86a" stroke-width="2"/>
+${ART}${NAMES}<g id="routes">${segs.map((s,i)=>`<path id="sg${i}" d="${s.d}" fill="none" ${STY[s.k]} stroke-linecap="round"/>`).join('')}</g>
+${WP.filter(w=>w.n).map(w=>`<circle cx="${X(w.lon)}" cy="${Y(w.lat)}" r="${w.small?6:9}" fill="#fffaf0" stroke="${w.small?'#8a5a2b':'#b3203a'}" stroke-width="3.5"/>`).join('')}
+${WP.filter(w=>w.n).map(w=>lab(w.lon+(w.a==='end'?-.22:.22),w.lat,w.n,`dy="${w.dy||8}" text-anchor="${w.a}" font-size="${w.small?19:24}" font-weight="700" fill="#25264a"`)).join('')}
+<g id="who">${COUPLE}${JET}</g><g id="bub"><rect rx="14" height="38" fill="#fffaf0" stroke="#b3203a" stroke-width="3"/><path fill="#fffaf0" stroke="#b3203a" stroke-width="3"/><text font-size="20" font-weight="700" fill="#b3203a" text-anchor="middle"></text></g>`;
+const SP=segs.map((s,i)=>$('sg'+i)),LEN=SP.map(p=>p.getTotalLength()),CUM=LEN.reduce((a,l,i)=>(a.push(a[i]+l),a),[0]);
+const who=$('who'),cp=who.querySelector('.cp'),jet=who.querySelector('.jet'),bub=$('bub');
+/* where we are on the route: segment index + fraction */
+function spot(t){
+ const i=cur(),s=S[i];
+ if(s.k==='pre')return[0,0];
+ if(s.k==='home')return[9,1];
+ if(i<=3)return[0,(t-S[1].S)/(S[3].E-S[1].S)];
+ if(s.k==='fly')return[{5:3,7:8,9:9}[i],(t-s.S)/(s.E-s.S)];
+ const d=thDay(t);
+ if(s.at==='CNX')return[d==='2026-12-29'?2:d<'2026-12-29'?1:3,0];
+ if(s.at==='HKT')return[{'2027-01-04':5,'2027-01-05':6,'2027-01-06':7,'2027-01-07':8}[d]??4,0];
+ return[9,0];
+}
+const lenOf=([g,p])=>CUM[g]+p*LEN[g];
+function place(L,moving,label){
+ let g=0;while(g<9&&L>CUM[g+1])g++;
+ const l=Math.max(0,Math.min(LEN[g],L-CUM[g])),pt=SP[g].getPointAtLength(l),nx=SP[g].getPointAtLength(Math.min(LEN[g],l+2)),pv=SP[g].getPointAtLength(Math.max(0,l-2));
+ const fly=SEG[g][0]==='fly'&&l>0.5&&l<LEN[g]-0.5;
+ who.setAttribute('transform',`translate(${pt.x.toFixed(1)} ${pt.y.toFixed(1)}) scale(1.15)`);
+ cp.style.display=fly?'none':'';jet.style.display=fly?'':'none';
+ if(fly)jet.querySelector('path').setAttribute('transform',`rotate(${(Math.atan2(nx.y-pv.y,nx.x-pv.x)*180/Math.PI+90).toFixed(0)}) translate(-16.8 -16.8) scale(1.4)`);
+ who.classList.toggle('walk',moving&&!fly);
+ bub.style.display=label?'':'none';
+ if(label){const w=label.length*11+34,bx=Math.max(w/2+8,Math.min(700-w/2-8,pt.x)),by=Math.max(46,pt.y-(fly?40:96)-38);
+  const r=bub.querySelector('rect'),tl=bub.querySelector('path'),tx=bub.querySelector('text');
+  r.setAttribute('x',bx-w/2);r.setAttribute('y',by);r.setAttribute('width',w);
+  tl.setAttribute('d',`M${pt.x-8} ${by+36}L${pt.x} ${by+48}L${pt.x+8} ${by+36}`);
+  tx.setAttribute('x',bx);tx.setAttribute('y',by+26);tx.textContent=label}
+ SP.forEach((p,j)=>p.setAttribute('opacity',j<g||(j===g&&L>=CUM[g+1]-.5)?1:.45));
+}
+function bubbleText(){const s=S[cur()];return s.k==='pre'?'עוד מעט טסים!':s.k==='home'?'חזרנו הביתה!':s.k==='fly'||s.k==='lay'?'בדרך!':'אנחנו כאן!'}
+function today(){
+ const t=now(),i=cur(),s=S[i],d=thDay(t),pl=S.flatMap(x=>x.plan||[]).filter(p=>p[0]===d);
+ $('td-i').innerHTML=s.k==='stay'?pimg(d,s):'';
+ $('td-h').textContent=s.k==='pre'?'לפני היציאה':s.k==='home'?'הטיול נגמר':`היום, ${new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'numeric'}).format(t)}`;
+ $('td-p').textContent=s.k==='pre'?'הזוג מחכה בנקודת היציאה. ביום הטיסה הם יתחילו לזוז על המפה.':s.k==='home'?'הזוג חזר הביתה. תודה שעקבתם!':pl.map(p=>p[2]).join(' · ')||$('st-h').textContent;
+}
+let raf=0;
+function run(){
+ cancelAnimationFrame(raf);
+ const T=lenOf(spot(now())),dur=Math.min(7000,1200+T*1.4),t0=performance.now();
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches||T<1){place(T,false,bubbleText());return}
+ const step=n=>{const k=Math.min(1,(n-t0)/dur),e=k<.5?2*k*k:1-((-2*k+2)**2)/2;place(T*e,k<1,k<1?'':bubbleText());if(k<1)raf=requestAnimationFrame(step)};
+ raf=requestAnimationFrame(step);
+}
+$('replay').addEventListener('click',run);
+let first=true;
+let seen=false;
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)&&!seen){seen=true;io.disconnect();run()}},{threshold:.35});
+io.observe(svg);
+function map(){today();if(first){first=false;place(0,false,'')}else if(seen){cancelAnimationFrame(raf);place(lenOf(spot(now())),false,bubbleText())}}
+
+/* ---------- hero lanterns ---------- */
+document.querySelector('.lanterns').innerHTML='<defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#f08a3c"/></linearGradient></defs>'+
+ [[80,120,.8,0],[230,60,.5,2],[420,150,.6,1],[560,50,.4,3],[700,190,.7,.5],[860,90,.55,2.5],[950,260,.45,1.5],[330,300,.35,4],[620,330,.3,3.5],[150,380,.4,1.2],[480,420,.3,2],[900,450,.35,.8]].map(([x,y,k,d])=>
+ `<g transform="translate(${x} ${y}) scale(${k})"><g class="lt" style="animation-delay:-${d}s"><path d="M-14 -18Q-17 8 -9 18H9Q17 8 14 -18Q0 -26 -14 -18Z" fill="url(#lg)"/><path d="M-7 -15Q-8 6 -4 15H4Q8 6 7 -15Q0 -19 -7 -15Z" fill="#ffe7a8" opacity=".7"/><ellipse cy="19" rx="6" ry="2.5" fill="#fff3c4"/></g></g>`).join('');
+
+/* ---------- temple skyline ---------- */
+const chedi=(c,h)=>{const y0=200-.14*h;return `<path d="M${c-.32*h} 200v${-.08*h}h${.64*h}v${.08*h}zM${c-.26*h} ${200-.08*h}v${-.06*h}h${.52*h}v${.06*h}zM${c-.22*h} ${y0}C${c-.22*h} ${y0-.25*h} ${c-.1*h} ${y0-.36*h} ${c} ${y0-.38*h}C${c+.1*h} ${y0-.36*h} ${c+.22*h} ${y0-.25*h} ${c+.22*h} ${y0}zM${c-.05*h} ${y0-.36*h}L${c} ${200-h}L${c+.05*h} ${y0-.36*h}z"/>`};
+const prang=(c,h)=>{const w=.18*h;return `<path d="M${c-w} 200L${c-w} ${200-.3*h}Q${c-w*.9} ${200-.8*h} ${c} ${200-.86*h}Q${c+w*.9} ${200-.8*h} ${c+w} ${200-.3*h}L${c+w} 200zM${c-3} ${200-.85*h}L${c} ${200-h}L${c+3} ${200-.85*h}z"/><path d="M${c-w} ${200-.3*h}h${2*w}M${c-w*.92} ${200-.48*h}h${1.84*w}M${c-w*.7} ${200-.64*h}h${1.4*w}" class="ln"/>`};
+const hall=(c,w)=>`<path d="M${c-w} 200v-50h${2*w}v50zM${c-w-18} 155L${c-w*.55} 118H${c+w*.55}L${c+w+18} 155zM${c-w*.75} 122L${c-w*.3} 85H${c+w*.3}L${c+w*.75} 122z"/><path d="M${c-w*.3} 86q-5 -12 3 -18M${c+w*.3} 86q5 -12 -3 -18M${c-w-18} 155q-8 -6 -4 -14M${c+w+18} 155q8 -6 4 -14" class="hk"/><path d="M${c-8} 200v-30h16v30z" class="ln2"/>`;
+const palm=c=>`<path d="M${c} 200Q${c+10} 150 ${c+4} 105" class="tr"/>`+[-165,-130,-95,-55,-15].map(a=>{const r=a*Math.PI/180,x=c+4,y=105,ex=x+Math.cos(r)*55,ey=y+Math.sin(r)*55+22;return `<path d="M${x} ${y}Q${(x+Math.cos(r)*32).toFixed(1)} ${(y+Math.sin(r)*32-16).toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}Q${(x+Math.cos(r)*26).toFixed(1)} ${(y+Math.sin(r)*26+3).toFixed(1)} ${x} ${y}z"/>`}).join('');
+$('sky').innerHTML=palm(60)+chedi(180,150)+hall(320,70)+prang(470,190)+palm(580)+chedi(700,120)+prang(820,210)+hall(980,80)+chedi(1120,170)+palm(1230)+prang(1340,160)+hall(1470,60)+chedi(1570,110)+'<rect y="198" width="1600" height="22"/>';
+$('cred').innerHTML=Object.entries(PH).map(([d,[t,b,l,u]])=>`<li>${t}: <a href="${u}">${b}</a>, ${l}</li>`).join('');
+/* ---------- scroll plane ---------- */
+let sp=0;const onScroll=()=>{if(sp)return;sp=requestAnimationFrame(()=>{sp=0;const m=document.documentElement.scrollHeight-innerHeight,f=m>0?Math.min(1,scrollY/m):0;$('tb-fill').style.width=(f*100).toFixed(1)+'%';$('tb-plane').style.insetInlineStart=`calc(${(f*100).toFixed(1)}% - ${(f*22).toFixed(1)}px)`})};
+addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ---------- share ---------- */
+{const h=location.hostname;if(/^https?:$/.test(location.protocol)&&h&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(h)){const u=location.origin+location.pathname.replace(/index\.html$/,'');$('sh-url').value=u;$('sh-wa').href='https://wa.me/?text='+encodeURIComponent('הטיול שלנו לתאילנד: '+u)}}
+const shT=open=>{$('sh').hidden=!open;$('sh-btn').setAttribute('aria-expanded',open);$('sh-ok').textContent='';if(open)$('sh-copy').focus()};
+$('sh-btn').addEventListener('click',e=>{e.stopPropagation();shT($('sh').hidden)});
+$('sh').addEventListener('click',e=>e.stopPropagation());
+document.addEventListener('click',()=>{if(!$('sh').hidden)shT(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sh').hidden){shT(false);$('sh-btn').focus()}});
+$('sh-copy').addEventListener('click',async()=>{const u=$('sh-url').value;try{await navigator.clipboard.writeText(u);$('sh-ok').textContent='הקישור הועתק, אפשר להדביק בוואטסאפ'}catch{$('sh-url').focus();$('sh-url').select();$('sh-ok').textContent='סמנו את הקישור והעתיקו אותו'}});
+
+/* ---------- photo viewer ---------- */
+const LB=Object.keys(PH).sort();let li=0,lastFocus=null;
+const allPlans=S.flatMap(x=>x.plan||[]);
+function lbShow(k){li=(k+LB.length)%LB.length;const d=LB[li],p=allPlans.find(x=>x[0]===d)||['', d,''],[cap,by,lic]=PH[d];
+ $('lb-i').src=`img/days/${d}.jpg`;$('lb-i').alt=cap;$('lb-d').textContent=`${p[1]} · ${cap}`;$('lb-c').textContent=p[2];$('lb-cr').textContent=`צילום: ${by}, ${lic}, Wikimedia Commons`}
+function lbOpen(d){lastFocus=document.activeElement;lbShow(LB.indexOf(d));$('lb').hidden=false;$('lb-x').focus()}
+function lbClose(){$('lb').hidden=true;lastFocus?.focus?.()}
+document.addEventListener('click',e=>{const im=e.target.closest('img');const m=im&&im.getAttribute('src')?.match(/img\/days\/(\d{4}-\d\d-\d\d)\.jpg/);if(m&&!im.closest('.lb'))lbOpen(m[1])});
+$('lb-x').addEventListener('click',lbClose);
+$('lb-p').addEventListener('click',()=>lbShow(li-1));$('lb-n').addEventListener('click',()=>lbShow(li+1));
+$('lb').addEventListener('click',e=>{if(e.target.id==='lb')lbClose()});
+addEventListener('keydown',e=>{if($('lb').hidden)return;if(e.key==='Escape')lbClose();if(e.key==='ArrowLeft')lbShow(li+1);if(e.key==='ArrowRight')lbShow(li-1)});
+let tx=null;$('lb').addEventListener('touchstart',e=>{tx=e.touches[0].clientX},{passive:true});
+$('lb').addEventListener('touchend',e=>{if(tx==null)return;const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)lbShow(li+(dx>0?1:-1));tx=null});
+
+const tick=()=>{status();list();over();map()};
+tick();setInterval(tick,30000);
+window.tripTick=tick;
+}
+</script>
+</body>
+</html>
