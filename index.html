@@ -100,7 +100,8 @@ h1{font-weight:900;font-size:clamp(64px,13vw,150px);color:var(--red);letter-spac
 .over div{height:58px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;padding-inline:10px;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap}
 .over div b{font-size:16px}
 .over .t{background:#f5ecd4;opacity:.4;padding:0}
-.over .c0{background:var(--gold);color:#25264a}.over .c1{background:#e8415b;color:#fff}.over .c2{background:#f5ecd4;color:#25264a}
+.over .c0{background:var(--gold);color:#25264a}.over .c1{background:#e8415b;color:#fff}.over .c2{background:#6fb6e8;color:#25264a}
+.ov-key{margin:10px 0 0;font-size:15px;color:rgb(255 255 255/.8)}
 .over .mk{position:absolute;top:0;height:auto;padding:0;overflow:visible;transform:translateX(50%);display:flex;flex-direction:column;align-items:center;font-weight:700;color:#fff}
 .over .mk::after{content:"";width:2px;height:66px;background:#fff;margin-top:2px}
 
@@ -280,6 +281,7 @@ footer b{font-size:22px;display:block}
    <div class="mapcard"><svg id="map" viewBox="0 0 700 1011" role="img" aria-label="מפה מאוירת של תאילנד עם המסלול: צ׳יאנג מאי, Doi Inthanon, פוקט, Cheow Lan, איי פיפי ובנגקוק"></svg></div>
   </div>
   <div class="over" id="over"></div>
+  <p class="ov-key">כל צבע הוא עיר, באותו צבע כמו הנקודה שלה על המפה. החלקים האפורים הם ימי הטיסות.</p>
  </div>
 </section>
 
@@ -479,15 +481,15 @@ const GULF=[[100,13.55],[100.6,13.6],[101,13.45],[100.9,12.6],[102.3,12.1],[102.
 const poly=pts=>'M'+pts.map(([a,b])=>X(a).toFixed(1)+' '+Y(b).toFixed(1)).join('L')+'Z';
 const WP=[
  {lon:96,lat:19.4,n:'מישראל',a:'start',dy:30},
- {lon:98.99,lat:18.79,n:'צ׳יאנג מאי',a:'start'},
+ {lon:98.99,lat:18.79,n:'צ׳יאנג מאי',a:'start',c:'#e9a23b'},
  {lon:98.49,lat:18.59,n:'Doi Inthanon',a:'end',small:1},
  {lon:98.99,lat:18.79},
- {lon:98.36,lat:7.92,n:'פוקט',a:'end'},
+ {lon:98.36,lat:7.92,n:'פוקט',a:'end',c:'#e8415b'},
  {lon:98.8,lat:8.96,n:'Cheow Lan',a:'start',small:1},
  {lon:98.36,lat:7.92},
  {lon:98.77,lat:7.74,n:'איי פיפי',a:'start',small:1,dy:22},
  {lon:98.36,lat:7.92},
- {lon:100.52,lat:13.75,n:'בנגקוק',a:'start'},
+ {lon:100.52,lat:13.75,n:'בנגקוק',a:'start',c:'#6fb6e8'},
  {lon:96,lat:14.9,n:'הביתה',a:'start',dy:30}
 ];
 const SEG=[['fly',-.22],['go',.55],['go',.55],['fly',.22],['go',.45],['go',.45],['boat',.6],['boat',.6],['fly',-.25],['fly',.22]];
@@ -545,7 +547,7 @@ svg.innerHTML=`<rect width="700" height="1011" fill="#f1e6cc"/><path d="${poly(A
 <path d="${sm([[98.3,8.15],[98.45,8.08],[98.43,7.85],[98.38,7.76],[98.3,7.78],[98.27,7.95]],1)}" fill="#cfe5a8" stroke="#8cb86a" stroke-width="2.5"/>
 <path d="${sm([[99.95,9.58],[100.08,9.58],[100.1,9.45],[99.97,9.42]],1)}" fill="#cfe5a8" stroke="#8cb86a" stroke-width="2"/>
 ${ART}${NAMES}<g id="routes">${segs.map((s,i)=>`<path id="sg${i}" d="${s.d}" fill="none" ${STY[s.k]} stroke-linecap="round"/>`).join('')}</g>
-${WP.filter(w=>w.n).map(w=>`<circle cx="${X(w.lon)}" cy="${Y(w.lat)}" r="${w.small?6:9}" fill="#fffaf0" stroke="${w.small?'#8a5a2b':'#b3203a'}" stroke-width="3.5"/>`).join('')}
+${WP.filter(w=>w.n).map(w=>`<circle cx="${X(w.lon)}" cy="${Y(w.lat)}" r="${w.c?13:w.small?6:9}" fill="${w.c||'#fffaf0'}" stroke="${w.c?'#25264a':w.small?'#8a5a2b':'#b3203a'}" stroke-width="${w.c?3:3.5}"/>`).join('')}
 ${WP.filter(w=>w.n).map(w=>lab(w.lon+(w.a==='end'?-.22:.22),w.lat,w.n,`dy="${w.dy||8}" text-anchor="${w.a}" font-size="${w.small?19:24}" font-weight="700" fill="#25264a"`)).join('')}
 <g id="who">${COUPLE}${JET}</g><g id="bub"><rect rx="14" height="38" fill="#fffaf0" stroke="#b3203a" stroke-width="3"/><path fill="#fffaf0" stroke="#b3203a" stroke-width="3"/><text font-size="20" font-weight="700" fill="#b3203a" text-anchor="middle"></text></g>`;
 const SP=segs.map((s,i)=>$('sg'+i)),LEN=SP.map(p=>p.getTotalLength()),CUM=LEN.reduce((a,l,i)=>(a.push(a[i]+l),a),[0]);
@@ -584,7 +586,8 @@ function today(){
  const t=now(),i=cur(),s=S[i],d=thDay(t),pl=S.flatMap(x=>x.plan||[]).filter(p=>p[0]===d);
  $('td-i').innerHTML=s.k==='stay'?pimg(d,s):'';
  $('td-h').textContent=s.k==='pre'?'לפני היציאה':s.k==='home'?'הטיול נגמר':`היום, ${new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Bangkok',weekday:'long',day:'numeric',month:'numeric'}).format(t)}`;
- $('td-p').textContent=s.k==='pre'?'הזוג מחכה בנקודת היציאה. ביום הטיסה הם יתחילו לזוז על המפה.':s.k==='home'?'הזוג חזר הביתה. תודה שעקבתם!':pl.map(p=>p[2]).join(' · ')||$('st-h').textContent;
+ $('td-h').closest('.today').hidden=s.k==='pre';
+ $('td-p').textContent=s.k==='pre'?'':s.k==='home'?'הזוג חזר הביתה. תודה שעקבתם!':pl.map(p=>p[2]).join(' · ')||$('st-h').textContent;
 }
 let raf=0;
 function run(){
