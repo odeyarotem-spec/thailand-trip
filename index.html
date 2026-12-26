@@ -96,6 +96,16 @@ h1{font-weight:900;font-size:clamp(64px,13vw,150px);color:var(--red);letter-spac
 .sky{display:block;width:100%;height:clamp(80px,11vw,170px);fill:var(--red);margin-top:clamp(20px,4vw,48px);margin-bottom:-1px}
 .sky .ln{stroke:var(--bg);stroke-width:3;fill:none}.sky .ln2{fill:var(--bg)}.sky .hk{stroke:var(--red);stroke-width:5;fill:none;stroke-linecap:round}.sky .tr{stroke:var(--red);stroke-width:9;fill:none;stroke-linecap:round}
 .plan{padding-bottom:0}
+.food h2{font-size:clamp(32px,4.5vw,48px);font-weight:900}
+.food h3{font-size:24px;font-weight:900;color:var(--red);margin:22px 0 12px}
+.fgrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.fcard b{display:block;font-size:20px}
+.fcard .k{display:block;color:var(--soft);font-size:15px;margin:2px 0 8px}
+.fcard a{display:flex;gap:8px;align-items:flex-start;min-height:44px;padding-block:6px;color:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
+.fcard a svg{width:18px;height:18px;fill:var(--red);flex:none;margin-top:2px}
+.fcard a span{direction:ltr;unicode-bidi:isolate;text-align:right}
+.fcard a small{display:block;text-decoration:none;color:var(--soft);font-size:14px}
 .over{display:flex;gap:3px;margin-top:26px;position:relative;padding-top:30px}
 .over div{height:58px;border-radius:10px;display:flex;flex-direction:column;justify-content:center;padding-inline:10px;font-size:14px;line-height:1.25;overflow:hidden;white-space:nowrap}
 .over div b{font-size:16px}
@@ -215,7 +225,7 @@ footer b{font-size:22px;display:block}
 <body>
 <nav class="topbar" aria-label="ניווט">
  <div class="tb-in">
-  <a href="#now">עכשיו</a><a href="#map-sec">מפה</a><a href="#plan">לו״ז</a>
+  <a href="#now">עכשיו</a><a href="#map-sec">מפה</a><a href="#plan">לו״ז</a><a href="#food">מסעדות</a>
   <button type="button" class="tb-share" id="sh-btn" aria-expanded="false" aria-controls="sh"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 16a3 3 0 0 0-2.4 1.2l-6.7-3.4a3 3 0 0 0 0-1.6l6.7-3.4A3 3 0 1 0 15 7l-6.7 3.4a3 3 0 1 0 0 3.2L15 17a3 3 0 1 0 3-1z"/></svg>שיתוף</button>
   <span class="tb-st"><i id="tb-dot"></i><span id="tb-t"></span></span>
  </div>
@@ -292,6 +302,13 @@ footer b{font-size:22px;display:block}
   <h2>הלו״ז המלא</h2>
   <p class="sub">כל השעות לפי השעון המקומי של כל עיר. ישראל מאחורי תאילנד ב־5 שעות.</p>
   <div class="list" id="list"></div>
+ </div>
+</section>
+<section class="band food" id="food">
+ <div class="wrap">
+  <h2>מסעדות שאולי ננסה</h2>
+  <p class="sub">רשימת אופציות, לא תוכנית. לחיצה על כתובת פותחת אותה במפה.</p>
+  <div id="food-list"></div>
  </div>
 </section>
 <svg class="sky" id="sky" viewBox="0 0 1600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true"></svg>
@@ -620,6 +637,17 @@ $('cred').innerHTML=Object.entries(PH).map(([d,[t,b,l,u]])=>`<li>${t}: <a href="
 /* ---------- scroll plane ---------- */
 let sp=0;const onScroll=()=>{if(sp)return;sp=requestAnimationFrame(()=>{sp=0;const m=document.documentElement.scrollHeight-innerHeight,f=m>0?Math.min(1,scrollY/m):0;$('tb-fill').style.width=(f*100).toFixed(1)+'%';$('tb-plane').style.insetInlineStart=`calc(${(f*100).toFixed(1)}% - ${(f*22).toFixed(1)}px)`})};
 addEventListener('scroll',onScroll,{passive:true});onScroll();
+
+/* ---------- restaurants ---------- */
+const FOOD=[
+ ['צ׳יאנג מאי',[
+  ['Flour Flour','מאפייה ובית קפה, שני סניפים',[['Nimmanhaemin Rd Soi 17, Suthep, Chiang Mai 50200','Flour Flour Slice, נימן','Flour Flour Slice Nimmanhaemin Soi 17 Chiang Mai'],['B-Avenue, Suthep Rd, Suthep, Chiang Mai 50200','Flour Flour Loaf, ליד האוניברסיטה','Flour Flour Loaf B Avenue Suthep Chiang Mai']]],
+  ['Happy Allergy Bakery','מאפייה ובית קפה',[['18 Siri Mangkalajarn Rd Lane 5, Suthep, Chiang Mai 50200','','Happy Allergy Bakery Chiang Mai']]],
+  ['Bodhi Terrace','מסעדה על הנהר במלון Anantara',[['123/1 Charoen Prathet Rd, Chang Khlan, Chiang Mai 50100','','Bodhi Terrace Anantara Chiang Mai']]]
+ ]]
+];
+const PIN='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+$('food-list').innerHTML=FOOD.map(([city,rs])=>`<h3>${city}</h3><div class="fgrid">${rs.map(([n,k,locs])=>`<div class="fcard"><b>${n}</b><span class="k">${k}</span>${locs.map(([ad,lbl,q])=>`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}" target="_blank" rel="noopener">${PIN}<div>${lbl?`<small>${lbl}</small>`:''}<span>${ad}</span></div></a>`).join('')}</div>`).join('')}</div>`).join('');
 
 /* ---------- share ---------- */
 {const h=location.hostname;if(/^https?:$/.test(location.protocol)&&h&&!/claude|anthropic|localhost|127\.0\.0\.1/.test(h)){const u=location.origin+location.pathname.replace(/index\.html$/,'');$('sh-url').value=u;$('sh-wa').href='https://wa.me/?text='+encodeURIComponent('הטיול שלנו לתאילנד: '+u)}}
