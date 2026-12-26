@@ -324,11 +324,11 @@ const S=[
  {k:'stay',at:'CNX',e:'2026-12-31T23:25:00Z',day:'27.12 עד 1.1',nights:5,img:'img/cm-doi.webp',alt:'פגודות ופרחים על הר דוי אינתנון',info:[['כתובת','112 Chang Klan Rd, Chang Khlan, Mueang, Chiang Mai 50100'],['טלפון המלון','+66 53 253 900'],['חדר','Deluxe עם 2 מיטות זוגיות'],['צ׳ק־אין','א׳ 27.12 מ־15:00'],['צ׳ק־אאוט','ו׳ 1.1 עד 12:00']],
   wx:'מזג אוויר צפוי: 29°–31° ביום, 17°–20° בלילה, כמעט בלי גשם (תחזית מ־21.12). על Doi Inthanon קר בבוקר.',
   plan:[
-   ['2026-12-27','א׳ 27.12','נחיתה ב־17:55, צ׳ק־אין, ארוחת ערב ושוק הלילה'],
-   ['2026-12-28','ב׳ 28.12','בבוקר Mae Kampong או אומגות ב־Jungle Flight (עוד לא סגור). אחר הצהריים העיר העתיקה, אם יישאר זמן'],
-   ['2026-12-29','ג׳ 29.12','Doi Inthanon: מסלול Kew Mae Pan, הפגודות של המלך והמלכה והפסגה'],
-   ['2026-12-30','ד׳ 30.12','Monk\'s Trail ו־Wat Pha Lat, משם ל־Doi Suthep, ובערב שכונת Nimman'],
-   ['2026-12-31','ה׳ 31.12','בבוקר חצי יום עם פילים. בערב סילבסטר: הפנסים של CAD או החגיגות בעיר (עוד לא סגור)']
+   ['2026-12-27','א׳ 27.12','נחיתה ב־17:55, צ׳ק־אין ב־Dusit Princess, וארוחת ערב ב־Favola'],
+   ['2026-12-28','ב׳ 28.12','בבוקר רכיבת אופניים בכפרים ובשדות מחוץ לעיר (27 ק״מ, כמעט כולו סלול), עם איסוף מהמלון. אחר הצהריים רגוע'],
+   ['2026-12-29','ג׳ 29.12','יום ארוך על Doi Inthanon עם נהג: מסלול Kew Mae Pan עם מדריך מקומי, הפגודות של המלך והמלכה והפסגה'],
+   ['2026-12-30','ד׳ 30.12','בבוקר Monk\'s Trail, Wat Pha Lat ו־Doi Suthep. אחר הצהריים מקדשי העיר העתיקה: Wat Chedi Luang ואולי Wat Phra Singh'],
+   ['2026-12-31','ה׳ 31.12','בבוקר חצי יום עם פילים, אחר כך אולי מסאז׳. בערב סילבסטר שקט: ארוחה מוקדמת והולכים לישון לפני הטיסה']
   ]},
  {k:'fly',no:'FD 3160',air:'Thai AirAsia',f:'CNX',t:'HKT',e:'2027-01-01T01:30:00Z',day:'יום ו׳',date:'1.1',dt:'06:25',at:'08:30',dur:'2 ש׳ 5 ד׳',fa:'צ׳יאנג מאי, טרמינל 2',ta:'נמל התעופה פוקט',x:'טיסה מוקדמת, יוצאים מהמלון בסביבות 04:30'},
  {k:'stay',at:'HKT',e:'2027-01-07T07:35:00Z',day:'1.1 עד 7.1',nights:6,img:'img/phuket-kayak.webp',alt:'קיאקים בין צוקי גיר במפרץ פאנג נגה',info:[['מלון','Stay Wellbeing & Lifestyle Resort'],['כתובת','56/80 Moo 4, Soi Suksan 2, Viset Rd, Rawai, Muang, Phuket 83130'],['טלפון המלון','+66 76 363 250'],['חדר','סוויטה עם חדר שינה אחד ונוף לבריכה'],['צ׳ק־אין','ו׳ 1.1 מ־15:00 (נוחתים כבר ב־08:30)'],['צ׳ק־אאוט','ה׳ 7.1 עד 12:00']],
@@ -353,7 +353,7 @@ const S=[
  {k:'home'}
 ];
 const PH={
- '2026-12-28':['הוויהארן ב־Wat Chedi Luang','Photo Dharma','CC BY 2.0','https://commons.wikimedia.org/wiki/File:002_Viharn_Gables_(9203011247).jpg'],
+ '2026-12-28':['שדות אורז במחוז צ׳יאנג מאי','Takeaway','CC BY-SA 3.0','https://commons.wikimedia.org/wiki/File:2014_Rice_paddies_Phrao_district.jpg'],
  '2026-12-29':['מסלול Kew Mae Pan','Douglas Perkins','CC BY 4.0','https://commons.wikimedia.org/wiki/File:Kew_Mae_Pan_Nature_Trail_Steps.jpg'],
  '2026-12-30':['Wat Pha Lat','Visions of Domino','CC BY 2.0','https://commons.wikimedia.org/wiki/File:Chiang_Mai_-_Wat_Palad_(24471585316).jpg'],
  '2026-12-31':['פילים עם מטפל','AngelB00709620','CC BY-SA 4.0','https://commons.wikimedia.org/wiki/File:Mahout_and_elephants.jpg'],
@@ -380,7 +380,7 @@ const he=c=>P[c].he;
 
 const ilT=ms=>new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',hour:'2-digit',minute:'2-digit',hour12:false}).format(ms);
 const ilDay=ms=>new Intl.DateTimeFormat('he-IL',{timeZone:'Asia/Jerusalem',weekday:'short',day:'numeric',month:'numeric'}).format(ms);
-const BUSY={'2026-12-29':[6,19,'יום ארוך על Doi Inthanon'],'2027-01-04':[6,19,'יום ארוך באגם Cheow Lan'],'2027-01-06':[7,18,'יום שיט לאיי פיפי'],'2026-12-31':[8,13,'בבוקר עם הפילים']};
+const BUSY={'2026-12-28':[8,13,'בבוקר ברכיבת אופניים'],'2026-12-30':[8,12,'בבוקר על ההר ב־Doi Suthep'],'2026-12-29':[6,19,'יום ארוך על Doi Inthanon'],'2027-01-04':[6,19,'יום ארוך באגם Cheow Lan'],'2027-01-06':[7,18,'יום שיט לאיי פיפי'],'2026-12-31':[8,13,'בבוקר עם הפילים']};
 function callNow(t,i,s){
  const th=+new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Bangkok',hour:'numeric',hour12:false}).format(t)%24,b=BUSY[thDay(t)];
  if(s.k==='pre'||s.k==='home')return['g','אפשר להתקשר','אנחנו בבית'];
