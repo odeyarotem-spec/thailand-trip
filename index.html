@@ -137,6 +137,8 @@ h1{font-weight:900;font-size:clamp(64px,13vw,150px);color:var(--red);letter-spac
 .days{list-style:none;margin:20px 0 0;padding:0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));align-items:start}
 .days li{display:grid;grid-template-columns:5em minmax(0,1fr);gap:6px 10px;font-size:16px;line-height:1.5;padding:12px 14px;border-radius:16px;background:color-mix(in srgb,var(--line) 45%,transparent)}
 .days b{color:var(--red)}
+.days .loc{display:flex;align-items:center;gap:6px;margin-top:6px;min-height:44px;font-weight:700;color:inherit;text-decoration:underline;text-underline-offset:3px;width:fit-content}
+.days .loc svg{width:18px;height:18px;fill:var(--red);flex:none}.days li.today .loc svg{fill:#fff}
 .days li.today{background:var(--red);color:#fff}.days li.today b{color:#fff}
 .days li img{grid-column:1/-1;order:-1;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:12px;margin-bottom:6px}
 #td-i img{width:100%;height:170px;object-fit:cover;border-radius:12px;margin-bottom:12px}
@@ -324,7 +326,7 @@ const S=[
  {k:'stay',at:'CNX',e:'2026-12-31T23:25:00Z',day:'27.12 עד 1.1',nights:5,img:'img/cm-doi.webp',alt:'פגודות ופרחים על הר דוי אינתנון',info:[['כתובת','112 Chang Klan Rd, Chang Khlan, Mueang, Chiang Mai 50100'],['טלפון המלון','+66 53 253 900'],['חדר','Deluxe עם 2 מיטות זוגיות'],['צ׳ק־אין','א׳ 27.12 מ־15:00'],['צ׳ק־אאוט','ו׳ 1.1 עד 12:00']],
   wx:'מזג אוויר צפוי: 29°–31° ביום, 17°–20° בלילה, כמעט בלי גשם (תחזית מ־21.12). על Doi Inthanon קר בבוקר.',
   plan:[
-   ['2026-12-27','א׳ 27.12','נחיתה ב־17:55, צ׳ק־אין ב־Dusit Princess, וארוחת ערב ב־Favola'],
+   ['2026-12-27','א׳ 27.12','נחיתה ב־17:55, צ׳ק־אין ב־Dusit Princess, וב־20:30 ארוחת ערב ב־Favola (במלון Le Méridien, קומה 2, כמה צעדים מהמלון שלנו)',['המיקום של Favola במפה','https://www.google.com/maps/search/?api=1&query=Favola+Le+Meridien+Chiang+Mai+108+Chang+Klan+Rd']],
    ['2026-12-28','ב׳ 28.12','בבוקר רכיבת אופניים בכפרים ובשדות מחוץ לעיר (27 ק״מ, כמעט כולו סלול), עם איסוף מהמלון. אחר הצהריים רגוע'],
    ['2026-12-29','ג׳ 29.12','יום ארוך על Doi Inthanon עם נהג: מסלול Kew Mae Pan עם מדריך מקומי, הפגודות של המלך והמלכה והפסגה'],
    ['2026-12-30','ד׳ 30.12','בבוקר Monk\'s Trail, Wat Pha Lat ו־Doi Suthep. אחר הצהריים מקדשי העיר העתיקה: Wat Chedi Luang ואולי Wat Phra Singh'],
@@ -449,7 +451,7 @@ function list(){
    <article class="card lay"><div class="main">קונקשן באבו דאבי: <b>${s.dur}</b> בין הטיסות, באותו טרמינל A.</div></article></div>`;
   return `<div class="row ${st}"><div class="when">${s.day}<small>${s.nights} לילות</small>${tag}</div>
    <article class="card stay"><img src="${s.img}" alt="${s.alt}" loading="lazy"><div class="main"><h3>${he(s.at)}</h3><p class="n">${s.nights} לילות · ${s.day}</p>
-   ${s.info.length?'<dl>':''}${s.info.map(([a,b])=>`<dt>${a}</dt><dd${/[\u0590-\u05FF]/.test(b)?'':' dir="ltr" style="text-align:right"'}>${b}</dd>`).join('')}${s.info.length?'</dl>':''}${s.plan?`<ol class="days">${s.plan.map(([d,a,b])=>`<li class="${d===td?'today':''}${pimg(d,s)?' ph':''}"><b>${a}</b><span>${b}</span>${pimg(d,s)}</li>`).join('')}</ol>`:''}${s.wx?`<p class="wx">${s.wx}</p>`:''}</div></article></div>`;
+   ${s.info.length?'<dl>':''}${s.info.map(([a,b])=>`<dt>${a}</dt><dd${/[\u0590-\u05FF]/.test(b)?'':' dir="ltr" style="text-align:right"'}>${b}</dd>`).join('')}${s.info.length?'</dl>':''}${s.plan?`<ol class="days">${s.plan.map(([d,a,b,m])=>`<li class="${d===td?'today':''}${pimg(d,s)?' ph':''}"><b>${a}</b><span>${b}${m?`<a class="loc" href="${m[1]}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>${m[0]}</a>`:''}</span>${pimg(d,s)}</li>`).join('')}</ol>`:''}${s.wx?`<p class="wx">${s.wx}</p>`:''}</div></article></div>`;
  }).join('');
 }
 
